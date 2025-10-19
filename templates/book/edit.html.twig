@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Update Book{% endblock %}
+
+{% block body %}
+    <h1>Update Book</h1>
+
+    <div>
+        <strong>Ref</strong> {{ book.id }}
+    </div>
+
+    {{ form_start(form) }}
+        <div>
+            {{ form_label(form.title, 'Title') }}
+            {{ form_widget(form.title) }}
+        </div>
+
+        <div>
+            <h4>Publication date</h4>
+            {{ form_widget(form.publicationDate) }}
+        </div>
+
+        <div>
+            {{ form_label(form.published, 'Published') }}
+            {{ form_widget(form.published) }}
+        </div>
+
+        <div>
+            {{ form_label(form.category, 'Category') }}
+            {{ form_widget(form.category) }}
+        </div>
+
+        <div>
+            {{ form_label(form.author, 'Author') }}
+            {{ form_widget(form.author) }}
+        </div>
+
+        <div>
+            <button class="btn">Save</button>
+        </div>
+    {{ form_end(form) }}
+
+{% endblock %}

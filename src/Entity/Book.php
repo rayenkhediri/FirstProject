@@ -3,8 +3,10 @@
 namespace App\Entity;
 
 use App\Repository\BookRepository;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Entity\Author;
+
+use Doctrine\DBAL\Types\Types;
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
 class Book
@@ -14,22 +16,24 @@ class Book
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 255)]
     private ?string $title = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $publicationDate = null;
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $description = null;
 
-    #[ORM\Column]
-    private ?bool $enabled = null;
+    #[ORM\Column(length: 100)]
+    private ?string $category = null;
 
-    #[ORM\ManyToOne(inversedBy: 'books')]
+    #[ORM\Column(type: 'boolean')]
+    private bool $published = true;
+
+    #[ORM\ManyToOne(targetEntity: Author::class, inversedBy: 'books')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Author $author = null;
 
-    #[ORM\ManyToOne(inversedBy: 'books')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Reader $readers = null;
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $publicationDate = null;
 
     public function getId(): ?int
     {
@@ -48,26 +52,38 @@ class Book
         return $this;
     }
 
-    public function getPublicationDate(): ?\DateTime
+    public function getDescription(): ?string
     {
-        return $this->publicationDate;
+        return $this->description;
     }
 
-    public function setPublicationDate(\DateTime $publicationDate): static
+    public function setDescription(?string $description): static
     {
-        $this->publicationDate = $publicationDate;
+        $this->description = $description;
 
         return $this;
     }
 
-    public function isEnabled(): ?bool
+    public function getCategory(): ?string
     {
-        return $this->enabled;
+        return $this->category;
     }
 
-    public function setEnabled(bool $enabled): static
+    public function setCategory(string $category): static
     {
-        $this->enabled = $enabled;
+        $this->category = $category;
+
+        return $this;
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published;
+    }
+
+    public function setPublished(bool $published): static
+    {
+        $this->published = $published;
 
         return $this;
     }
@@ -84,14 +100,14 @@ class Book
         return $this;
     }
 
-    public function getReaders(): ?Reader
+    public function getPublicationDate(): ?\DateTimeInterface
     {
-        return $this->readers;
+        return $this->publicationDate;
     }
 
-    public function setReaders(?Reader $readers): static
+    public function setPublicationDate(?\DateTimeInterface $publicationDate): static
     {
-        $this->readers = $readers;
+        $this->publicationDate = $publicationDate;
 
         return $this;
     }

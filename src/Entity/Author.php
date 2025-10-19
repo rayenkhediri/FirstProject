@@ -3,9 +3,9 @@
 namespace App\Entity;
 
 use App\Repository\AuthorRepository;
+use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AuthorRepository::class)]
 class Author
@@ -15,22 +15,20 @@ class Author
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 255)]
     private ?string $username = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 255)]
     private ?string $email = null;
 
-    /**
-     * @var Collection<int, book>
-     */
-    #[ORM\OneToMany(targetEntity: book::class, mappedBy: 'author')]
-    private Collection $books;
+    #[ORM\Column(name: 'nb_books', options: ['default' => 0])]
+    private ?int $nbBooks = 0;
 
-    public function __construct()
-    {
-        $this->books = new ArrayCollection();
-    }
+    /**
+     * @var Collection<int, Book>
+     */
+    #[ORM\OneToMany(mappedBy: 'author', targetEntity: Book::class, cascade: ['persist'], orphanRemoval: false)]
+    private Collection $books;
 
     public function getId(): ?int
     {
@@ -61,15 +59,40 @@ class Author
         return $this;
     }
 
+    public function __construct()
+    {
+        $this->books = new ArrayCollection();
+        $this->nbBooks = 0;
+    }
+
+    public function getNbBooks(): ?int
+    {
+        return $this->nbBooks;
+    }
+
+    public function setNbBooks(int $nbBooks): static
+    {
+        $this->nbBooks = $nbBooks;
+
+        return $this;
+    }
+
+    public function incrementNbBooks(int $by = 1): static
+    {
+        $this->nbBooks = ($this->nbBooks ?? 0) + $by;
+
+        return $this;
+    }
+
     /**
-     * @return Collection<int, book>
+     * @return Collection<int, Book>
      */
     public function getBooks(): Collection
     {
         return $this->books;
     }
 
-    public function addBook(book $book): static
+    public function addBook(Book $book): static
     {
         if (!$this->books->contains($book)) {
             $this->books->add($book);
@@ -79,7 +102,7 @@ class Author
         return $this;
     }
 
-    public function removeBook(book $book): static
+    public function removeBook(Book $book): static
     {
         if ($this->books->removeElement($book)) {
             // set the owning side to null (unless already changed)
